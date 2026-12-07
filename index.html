@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Touge Tiger: Claude Opus 5.5 vs Gemini 4 Neon</title>
+  <style>
+    :root {
+      --bg: #0e0f12;
+      --surface: #16181e;
+      --inset: #111318;
+      --border: #2e323c;
+      --border-strong: #e8e4da;
+      --text: #f2efe8;
+      --text-muted: #c2beb2;
+      --crimson: #dc2626;
+      --crimson-hover: #b91c1c;
+      --amber: #e58e26;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .heading-group h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .heading-group p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 72ch;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .view-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--inset);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      border-color: var(--border-strong);
+      background: #1f222b;
+      outline: none;
+    }
+
+    .view-group .btn {
+      border: 0;
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .view-group .btn:last-child {
+      border-right: 0;
+    }
+
+    .view-group .btn[aria-pressed="true"] {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      background: var(--crimson-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stages[data-mode="opus"],
+    .stages[data-mode="neon"] {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .card[hidden] {
+      display: none;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--inset);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--amber);
+      border: 1px solid rgba(229, 142, 38, 0.45);
+      background: rgba(229, 142, 38, 0.1);
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    .frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000000;
+    }
+
+    .prompt-section {
+      margin-top: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px 24px;
+    }
+
+    .prompt-section summary {
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .prompt-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .prompt-section summary::after {
+      content: "Hide prompt";
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 3px;
+    }
+
+    .prompt-section:not([open]) summary::after {
+      content: "Show prompt";
+    }
+
+    .prompt-body {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .prompt-body h3 {
+      margin: 18px 0 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .prompt-body p {
+      margin: 0 0 10px;
+    }
+
+    .prompt-body ul,
+    .prompt-body ol {
+      margin: 0 0 12px;
+      padding-left: 22px;
+    }
+
+    .prompt-body li {
+      margin: 4px 0;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 1079px) {
+      .stages {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 18px 14px 36px;
+      }
+
+      .prompt-section {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="heading-group">
+        <h1>Touge Tiger: Mazda 3 MPS animated manga</h1>
+        <p>Blind comparison of Claude Opus 5.5 and Gemini 4 Neon given the exact same prompt. Both models independently picked the same title.</p>
+      </div>
+      <div class="toolbar">
+        <div class="view-group" role="group" aria-label="View mode">
+          <button type="button" class="btn" data-view="both" aria-pressed="true">Side by side</button>
+          <button type="button" class="btn" data-view="opus" aria-pressed="false">Opus 5.5</button>
+          <button type="button" class="btn" data-view="neon" aria-pressed="false">Gemini 4 Neon</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="replay-both">Replay both</button>
+      </div>
+    </header>
+
+    <section class="stages" id="stages" data-mode="both" aria-label="Animated manga stages">
+      <article class="card" data-model="opus">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Claude Opus 5.5</h2>
+            <span class="card-tag">Claude &middot; 60s &middot; 2 files</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-small" data-replay="opus">Replay</button>
+            <button type="button" class="btn btn-small" data-solo="opus">Solo</button>
+            <a class="btn btn-small" href="./opus/" target="_blank" rel="noopener">Open tab</a>
+          </div>
+        </div>
+        <div class="frame-wrap">
+          <iframe id="frame-opus" data-src="./opus/index.html" src="./opus/index.html" title="Claude Opus 5.5 animated manga" allow="autoplay; fullscreen"></iframe>
+        </div>
+      </article>
+
+      <article class="card" data-model="neon">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Gemini 4 Neon</h2>
+            <span class="card-tag">Antigravity (neon-high) &middot; 54s &middot; 6 files</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-small" data-replay="neon">Replay</button>
+            <button type="button" class="btn btn-small" data-solo="neon">Solo</button>
+            <a class="btn btn-small" href="./neon/" target="_blank" rel="noopener">Open tab</a>
+          </div>
+        </div>
+        <div class="frame-wrap">
+          <iframe id="frame-neon" data-src="./neon/index.html" src="./neon/index.html" title="Gemini 4 Neon animated manga" allow="autoplay; fullscreen"></iframe>
+        </div>
+      </article>
+    </section>
+
+    <details class="prompt-section" open>
+      <summary>Shared creative prompt given to both models</summary>
+      <div class="prompt-body">
+        <p>Build a short animated manga story in the browser using pure HTML, CSS, and JavaScript (Canvas 2D, SVG, CSS animations, and optional procedural Web Audio API sound effects).</p>
+
+        <h3>Core concept and story</h3>
+        <p>Tell a complete, emotionally satisfying ~40 to 60 second animated story about a young guy driving his Mazda 3 MPS on mountain roads, presented as animated manga blocks (panels) packed with dynamic effects.</p>
+
+        <h3>Story beats</h3>
+        <ol>
+          <li>Mountain touge drive: A young guy drives his Mazda 3 MPS fast through winding mountain switchbacks at dusk or night. Next to him in the passenger seat is a stylish, attractive goth girl (dark makeup, choker, black leather/lace jacket, confident smile) enjoying the ride.</li>
+          <li>Roadside discovery: Rounding a dark mountain bend, the headlights catch tiny helpless kittens huddled by the roadside near the guardrail (with one noticeably striped orange kitten among them). Tires lock up and the Mazda 3 MPS skids to a dramatic stop.</li>
+          <li>Rescue and rush to the hospital: Both get out; the goth girl scoops up the tiny kittens tenderly against her dark jacket, they get back in the Mazda 3 MPS, and race down the mountain to a glowing veterinary hospital where the kittens get warmed up and cared for.</li>
+          <li>Years later reveal: A snappy manga time-skip ("Years later...") reveals that the little striped kitten grew into a massive, magnificent full-grown tiger. Play up the awesome, wholesome contrast between the giant tiger and their everyday life.</li>
+          <li>Happy ending together: A warm final splash spread showing the guy, the goth girl, the cats, and the giant affectionate tiger all living together happily, with the Mazda 3 MPS parked by their home.</li>
+        </ol>
+
+        <h3>The car — Mazda 3 MPS</h3>
+        <p>Make the car unmistakably a Mazda 3 MPS (Mazdaspeed3, 2nd-gen BL hot hatch): sporty 5-door hatchback silhouette, prominent central hood scoop (top-mount intercooler), aggressive lower grille, rear roof spoiler, alloy wheels, red brake calipers, dual exhaust, glowing boost/RPM gauges, and turbo flutter energy.</p>
+
+        <h3>Art direction — Animated manga blocks with effects</h3>
+        <ul>
+          <li>Present the story in real manga panel ("manga block") layouts: crisp ink borders, dynamic angled/irregular panel grids, gutters, sequential panel reveals, and smooth camera pans/zooms across panels.</li>
+          <li>Every panel must be genuinely alive with animation inside it (moving roads, drifting smoke, spinning wheels, flickering headlights, wind/hair motion, falling rain/petals, breathing/blinking characters, purring/tail-swishing tiger, parallax depth) rather than a static slideshow.</li>
+          <li>Use rich manga visual language: high-contrast black ink linework, off-white/paper highlights, screentone dot halftones, dramatic speed lines, impact frames, motion streaks, and stylized manga SFX text (e.g., VROOOM, STU-TU-TU, SKRRRRT, MEW, ROAAAR, Japanese kana SFX) plus short, readable speech/caption boxes only where they elevate the story.</li>
+          <li>Keep a bold monochrome manga ink foundation punctuated by selective, intentional accent colors (taillight/brake crimson, headlight beams, vet hospital neon, tiger orange/amber stripes, warm final-scene glow).</li>
+        </ul>
+
+        <h3>Technical and embed requirements</h3>
+        <ul>
+          <li>Pure self-contained code: no external CDNs, no external image/video URLs, no pre-rendered videos. Everything renders in code in the browser and works offline and under a GitHub Pages subpath (e.g. <code>/mps-tiger-manga/&lt;dir&gt;/</code>).</li>
+          <li>Use ONLY relative paths (e.g. <code>./app.js</code> or inline <code>&lt;script&gt;</code> in <code>index.html</code>); never use root-absolute <code>/...</code> paths.</li>
+          <li>Fill the viewport cleanly (<code>100vw</code> x <code>100vh</code>, <code>overflow: hidden</code>) and adapt cleanly when embedded inside a 16:9 <code>&lt;iframe&gt;</code> at any size, without scrollbars or clipped controls.</li>
+          <li>Auto-play smoothly on load (never block visual playback waiting for audio unlock; if you include procedural Web Audio, unlock it silently on first click/toggle with a Mute/Sound button).</li>
+          <li>Include crisp, unobtrusive controls: Play/Pause, Replay, progress/timeline bar (ideally scrubbable or showing current scene/chapter), and Sound toggle if audio exists.</li>
+        </ul>
+      </div>
+    </details>
+
+    <footer class="footer">
+      Animations by Claude Opus 5.5 (Claude) and Gemini 4 Neon (Antigravity). Orchestrated and assembled by Orchestrator (Neon) on Antigravity in T3 Code.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const stages = document.getElementById('stages');
+      const viewButtons = Array.from(document.querySelectorAll('[data-view]'));
+      const cards = Array.from(document.querySelectorAll('.card[data-model]'));
+      const soloButtons = Array.from(document.querySelectorAll('[data-solo]'));
+      const replayButtons = Array.from(document.querySelectorAll('[data-replay]'));
+      const replayBothBtn = document.getElementById('replay-both');
+
+      let currentMode = 'both';
+
+      function replayFrame(frame) {
+        const target = frame.dataset.src;
+        frame.src = 'about:blank';
+        requestAnimationFrame(() => {
+          frame.src = target;
+        });
+      }
+
+      function setView(mode) {
+        currentMode = mode;
+        stages.dataset.mode = mode;
+
+        viewButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.view === mode));
+        });
+
+        cards.forEach((card) => {
+          const model = card.dataset.model;
+          card.hidden = mode !== 'both' && mode !== model;
+        });
+
+        soloButtons.forEach((btn) => {
+          const isSolo = mode === btn.dataset.solo;
+          btn.textContent = isSolo ? 'Exit solo' : 'Solo';
+        });
+      }
+
+      viewButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setView(btn.dataset.view);
+        });
+      });
+
+      soloButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const model = btn.dataset.solo;
+          setView(currentMode === model ? 'both' : model);
+        });
+      });
+
+      replayButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const frame = document.getElementById('frame-' + btn.dataset.replay);
+          if (frame) {
+            replayFrame(frame);
+          }
+        });
+      });
+
+      replayBothBtn.addEventListener('click', () => {
+        cards.forEach((card) => {
+          if (!card.hidden) {
+            const frame = card.querySelector('iframe');
+            if (frame) {
+              replayFrame(frame);
+            }
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

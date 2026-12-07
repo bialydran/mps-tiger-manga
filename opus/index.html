@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Touge Tiger</title>
+<style>
+  html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:#09080b;}
+  body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;}
+  #c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:default;}
+  body.idle #c{cursor:none;}
+  #ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:clamp(4px,1vw,10px);
+      padding:clamp(4px,1.1vh,9px) clamp(6px,1.6vw,16px);background:rgba(9,8,11,.82);border-top:2px solid #f5f0e4;
+      color:#f5f0e4;font-size:clamp(10px,1.6vh,13px);font-weight:700;letter-spacing:.02em;
+      transition:opacity .35s, transform .35s;box-sizing:border-box;}
+  body.idle #ui{opacity:0;transform:translateY(40%);pointer-events:none;}
+  #ui button{flex:0 0 auto;width:clamp(24px,4.6vh,36px);height:clamp(24px,4.6vh,36px);padding:0;border:2px solid #f5f0e4;
+      border-radius:3px;background:#0d0c10;color:#f5f0e4;display:grid;place-items:center;cursor:pointer;}
+  #ui button:hover,#ui button:focus-visible{background:#f5f0e4;color:#0d0c10;outline:none;}
+  #ui button svg{width:62%;height:62%;fill:currentColor;}
+  #ui button.on{border-color:#ffb02e;color:#ffb02e;}
+  #ui button.on:hover{background:#ffb02e;color:#0d0c10;}
+  #tl{flex:1 1 auto;min-width:60px;height:clamp(18px,3.6vh,28px);position:relative;cursor:pointer;touch-action:none;}
+  #track{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:#3a3741;border:1px solid #f5f0e4;}
+  #fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#e8172f;}
+  #knob{position:absolute;top:50%;width:12px;height:12px;margin:-7px 0 0 -7px;background:#f5f0e4;border:2px solid #0d0c10;transform:rotate(45deg);}
+  .tick{position:absolute;top:-5px;width:2px;height:14px;background:#f5f0e4;}
+  #info{flex:0 0 auto;display:flex;gap:10px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  #chap{color:#ffb02e;text-transform:uppercase;}
+  @media (max-width:520px){#chap{display:none}}
+  @media (max-width:340px){#time{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Animated manga: a touge drive in a Mazda 3 MPS, a kitten rescue, and a tiger years later"></canvas>
+<div id="ui">
+  <button id="bPlay" type="button" title="Pause (Space)" aria-label="Pause"></button>
+  <button id="bReplay" type="button" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M12 5V1.5L6.5 6 12 10.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+  <div id="tl" role="slider" aria-label="Timeline" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0">
+    <div id="track"><div id="fill"></div><div id="ticks"></div><div id="knob"></div></div>
+  </div>
+  <div id="info"><span id="chap">Ch.1 Touge</span><span id="time">0:00 / 1:00</span></div>
+  <button id="bSound" type="button" title="Sound on (M)" aria-label="Sound off"></button>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>

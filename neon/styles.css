@@ -1,0 +1,303 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --ink-bg: #0b0c10;
+  --paper: #f3efe6;
+  --hud-bg: rgba(11, 12, 16, 0.86);
+  --hud-border: rgba(243, 239, 230, 0.24);
+  --accent-red: #e62e3d;
+  --accent-amber: #f59423;
+  --text-main: #f3efe6;
+  --text-dim: #b4b2ac;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ink-bg);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-bg);
+}
+
+#manga-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Unobtrusive Manga HUD */
+.hud {
+  position: absolute;
+  left: clamp(8px, 1.8vw, 24px);
+  right: clamp(8px, 1.8vw, 24px);
+  bottom: clamp(6px, 1.4vh, 18px);
+  padding: clamp(5px, 0.9vh, 10px) clamp(8px, 1.4vw, 16px);
+  background: var(--hud-bg);
+  border: 1.5px solid var(--hud-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.7vh, 7px);
+  z-index: 10;
+  opacity: 0.92;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.hud.idle {
+  opacity: 0.28;
+}
+
+.hud:hover,
+.hud:focus-within,
+.hud.active,
+.stage-root.paused .hud,
+.stage-root.ended .hud {
+  opacity: 0.96;
+}
+
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(9px, 1.15vw, 12px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.chapter-pill {
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time-readout {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* Scrubbable timeline */
+.timeline-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(12px, 1.8vh, 18px);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  outline: none;
+}
+
+.timeline-track {
+  position: relative;
+  width: 100%;
+  height: clamp(4px, 0.65vh, 6px);
+  background: rgba(243, 239, 230, 0.18);
+  border: 1px solid rgba(243, 239, 230, 0.26);
+}
+
+.timeline-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-red) 0%, var(--accent-amber) 100%);
+  pointer-events: none;
+}
+
+.timeline-chapters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.timeline-divider {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--ink-bg);
+}
+
+.timeline-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: clamp(9px, 1.1vw, 13px);
+  height: clamp(9px, 1.1vw, 13px);
+  background: var(--paper);
+  border: 2px solid var(--ink-bg);
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--paper);
+}
+
+.timeline-wrap:focus-visible .timeline-track {
+  box-shadow: 0 0 0 2px var(--accent-amber);
+}
+
+/* Controls Row */
+.hud-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(6px, 1vw, 12px);
+}
+
+.controls-left,
+.controls-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.7vw, 8px);
+}
+
+.ctrl-btn {
+  appearance: none;
+  background: rgba(243, 239, 230, 0.08);
+  color: var(--text-main);
+  border: 1px solid rgba(243, 239, 230, 0.28);
+  height: clamp(22px, 3.2vh, 30px);
+  min-width: clamp(26px, 3.2vw, 34px);
+  padding: 0 clamp(6px, 0.9vw, 11px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: clamp(9px, 1.05vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ctrl-btn:hover {
+  background: rgba(243, 239, 230, 0.2);
+  border-color: var(--paper);
+}
+
+.ctrl-btn:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 1px;
+}
+
+.ctrl-btn svg {
+  width: clamp(12px, 1.5vw, 15px);
+  height: clamp(12px, 1.5vw, 15px);
+  flex-shrink: 0;
+}
+
+/* Play / Pause icon toggle */
+.stage-root .icon-play {
+  display: none;
+}
+
+.stage-root.paused .icon-play,
+.stage-root.ended .icon-play {
+  display: block;
+}
+
+.stage-root.paused .icon-pause,
+.stage-root.ended .icon-pause {
+  display: none;
+}
+
+/* Sound icon toggle */
+#btn-sound .icon-sound-on {
+  display: none;
+}
+
+#btn-sound.sound-on {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  background: rgba(245, 148, 35, 0.14);
+}
+
+#btn-sound.sound-on .icon-sound-on {
+  display: block;
+}
+
+#btn-sound.sound-on .icon-sound-off {
+  display: none;
+}
+
+/* Replay highlight on ending */
+.stage-root.ended #btn-replay {
+  border-color: var(--accent-amber);
+  background: rgba(245, 148, 35, 0.22);
+  color: var(--paper);
+}
+
+/* Chapter jump pills */
+.chapter-dots {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 0.6vw, 8px);
+  overflow: hidden;
+}
+
+.chapter-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(243, 239, 230, 0.2);
+  color: var(--text-dim);
+  height: clamp(20px, 2.8vh, 26px);
+  padding: 0 clamp(5px, 0.8vw, 9px);
+  font-size: clamp(8px, 0.95vw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.chapter-btn:hover {
+  color: var(--paper);
+  border-color: rgba(243, 239, 230, 0.55);
+}
+
+.chapter-btn.current {
+  background: var(--paper);
+  color: var(--ink-bg);
+  border-color: var(--paper);
+}
+
+@media (max-width: 680px), (max-height: 380px) {
+  .btn-label {
+    display: none;
+  }
+
+  .chapter-btn .ch-name {
+    display: none;
+  }
+
+  .hud {
+    gap: 3px;
+    padding: 4px 8px;
+  }
+}
